@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# systemd 的 ExecStart 包装：端口来自 /etc/dsh/<项目>.env 的 DSH_PORT，
+# 避免在 unit 模板里把端口写死。@DSH_BIN@ 由 install.sh 替换成真实路径。
+set -euo pipefail
+
+exec "@DSH_BIN@" web \
+  --host 127.0.0.1 \
+  --port "${DSH_PORT:-3080}" \
+  --no-open

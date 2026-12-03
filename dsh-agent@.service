@@ -1,0 +1,29 @@
+[Unit]
+Description=DSH agent (%i)
+Documentation=https://github.com/deepseek-ai
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=agent
+Group=agent
+WorkingDirectory=/srv/dsh/%i
+EnvironmentFile=/etc/dsh/%i.env
+Environment=HOME=/home/agent
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/local/bin/dsh-agent-run
+Restart=always
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=20
+
+# 基础加固：不改动文件系统视图（DSH 要写 /home/agent/.dsh 存会话），
+# 只用下面三项。需要更严时再加 ProtectHome=read-only + ReadWritePaths=/srv/dsh/%i /home/agent，
+# 但务必先用 check.sh 验证会话能正常落盘。
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
